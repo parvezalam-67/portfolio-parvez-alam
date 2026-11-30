@@ -4314,8 +4314,8 @@ renderVals() {
         }
 
         function updateHelixRibbon(scrollProg, idleSec) {
-          var span = 1.30;
-          var startS = -0.05 + scrollProg * 0.14;
+          var span = 1.32;
+          var startS = -0.06 + scrollProg * 0.22;
           var posArr = filmGeo.attributes.position.array;
           var nrmArr = filmGeo.attributes.normal.array;
           var uvArr = filmGeo.attributes.uv.array;
@@ -4334,7 +4334,7 @@ renderVals() {
             }
           }
 
-          filmTex.offset.x = (idleSec * 0.025 + scrollProg * 0.72);
+          filmTex.offset.x = (idleSec * 0.025 + scrollProg * 0.96);
 
           for (var i = 0; i <= SEGS; i++) {
             var f = i / SEGS;
@@ -4393,24 +4393,31 @@ renderVals() {
           mouseX = 0; mouseY = 0;
         });
 
-        if (window.gsap && window.ScrollTrigger) {
-          window.gsap.registerPlugin(window.ScrollTrigger);
-          stage.__stInstance = window.ScrollTrigger.create({
-            trigger: hero,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.9,
-            invalidateOnRefresh: true,
-            onUpdate: function (self) {
-              targetScroll = self.progress;
-            }
-          });
-        } else {
-          window.addEventListener('scroll', function () {
+        // Hold first downward scroll briefly at Hero (0px blank space!) while the 3D filmstrip winds 0 -> 1, then release cleanly
+        var HERO_WHEEL_BUDGET = 480;
+        window.addEventListener('wheel', function (e) {
+          if (stage.__mountedMode !== '3d' || window.innerWidth < 768) return;
+          if (e.ctrlKey || Math.abs(e.deltaY) < 0.5) return;
+          var y = window.scrollY || document.documentElement.scrollTop || 0;
+          if (y <= 6 && e.deltaY > 0 && targetScroll < 0.999) {
+            e.preventDefault();
+            targetScroll = Math.min(1, targetScroll + e.deltaY / HERO_WHEEL_BUDGET);
+          } else if (y <= 6 && e.deltaY < 0 && targetScroll > 0.001) {
+            e.preventDefault();
+            targetScroll = Math.max(0, targetScroll + e.deltaY / HERO_WHEEL_BUDGET);
+          }
+        }, { passive: false });
+
+        // Keep scrub synchronized when user scrolls past hero via scrollbar, keyboard, or nav anchors
+        window.addEventListener('scroll', function () {
+          if (stage.__mountedMode !== '3d') return;
+          var y = window.scrollY || 0;
+          if (y > 8) {
             var h = hero.offsetHeight || 600;
-            targetScroll = Math.max(0, Math.min(1, window.scrollY / (h * 0.85)));
-          }, { passive: true });
-        }
+            var sProg = Math.min(1, y / (h * 0.6));
+            if (sProg > targetScroll) targetScroll = sProg;
+          }
+        }, { passive: true });
 
         var startTime = performance.now();
         function renderLoop(now) {
@@ -4529,14 +4536,9 @@ renderVals() {
 
       var librariesPromise = null;
       function ensureDesktopLibs() {
-        if (window.THREE && window.gsap && window.ScrollTrigger) return Promise.resolve();
+        if (window.THREE) return Promise.resolve();
         if (librariesPromise) return librariesPromise;
-        librariesPromise = Promise.all([
-          loadScript('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),
-          loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js').then(function () {
-            return loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js');
-          })
-        ]);
+        librariesPromise = loadScript('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js');
         return librariesPromise;
       }
 
