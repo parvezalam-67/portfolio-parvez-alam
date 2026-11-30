@@ -1955,8 +1955,10 @@ renderVals() {
 
   function createFilmstripCanvas(onUpdate) {
     var N = ASSETS.length;
-    var W = 4096;
-    var H = 512;
+    // 512 x 384 per frame => 476 x 268 cinema gate (exact 16:9 aspect ratio inside 35mm borders)
+    var FRAME_W = 512;
+    var W = FRAME_W * N;
+    var H = 384;
     var canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -1979,51 +1981,44 @@ renderVals() {
 
     function repaint() {
       ctx.clearRect(0, 0, W, H);
-      // Matte celluloid black stock base
+
+      // Deep glossy black 35mm celluloid base (matches reference stock)
       var baseGrad = ctx.createLinearGradient(0, 0, 0, H);
-      baseGrad.addColorStop(0, '#141418');
-      baseGrad.addColorStop(0.08, '#0b0b0e');
-      baseGrad.addColorStop(0.92, '#0b0b0e');
-      baseGrad.addColorStop(1, '#141418');
+      baseGrad.addColorStop(0, '#161619');
+      baseGrad.addColorStop(0.08, '#08080a');
+      baseGrad.addColorStop(0.92, '#08080a');
+      baseGrad.addColorStop(1, '#161619');
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle glossy acetate top/bottom border lines
-      ctx.fillStyle = 'rgba(242,240,238,0.16)';
-      ctx.fillRect(0, 2, W, 2);
-      ctx.fillRect(0, H - 4, W, 2);
+      // Subtle glossy acetate top/bottom catchlights
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(0, 1, W, 1.5);
+      ctx.fillRect(0, H - 2.5, W, 1.5);
 
-      var frameW = W / N;
-      var gatePadX = 16;
-      var gateY = 82;
-      var gateH = H - 164; // 348px tall vibrant film frame
-      var gateW = frameW - gatePadX * 2;
+      var gatePadX = 18;
+      var gateY = 66;
+      var gateH = 252; // 476 x 252 (~1.88:1 cinema 35mm widescreen gate)
+      var gateW = FRAME_W - gatePadX * 2;
 
       for (var i = 0; i < N; i++) {
-        var fx = i * frameW;
+        var fx = i * FRAME_W;
 
-        // Top & bottom edge-code film typography
-        ctx.font = '600 12px "JetBrains Mono", ui-monospace, monospace';
+        // Muted warm cream-amber 35mm film stock markings like reference ("BTL 400 01A")
+        ctx.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(242,240,238,0.48)';
-        ctx.fillText('KODAK 5219 · 35MM', fx + 18, 66);
-        ctx.fillStyle = '#FF3D5E';
-        ctx.fillText('▸ ' + ASSETS[i].code, fx + frameW - 64, 66);
+        ctx.fillStyle = 'rgba(222,202,175,0.72)';
+        ctx.fillText('PA 5219  ' + ASSETS[i].code, fx + 18, 53);
 
-        ctx.fillStyle = 'rgba(242,240,238,0.42)';
-        ctx.fillText('PARVEZ ALAM · 24FPS', fx + 18, H - 64);
-        ctx.fillStyle = 'rgba(255,61,94,0.85)';
-        ctx.fillText('FRM ' + (i + 1 < 10 ? '0' : '') + (i + 1), fx + frameW - 76, H - 64);
+        ctx.fillStyle = 'rgba(222,202,175,0.55)';
+        ctx.fillText((i + 1 < 10 ? '0' : '') + (i + 1), fx + 18, H - 51);
+        ctx.fillText('35MM · 24FPS', fx + FRAME_W - 104, H - 51);
 
-        // Inter-frame matte divider line
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.fillRect(fx + 1, gateY, 2, gateH);
-
-        // Rounded Cinema Film Gate
+        // Full-color thumbnail image crop (strict aspect-preserving cover fit inside 16:9 gate)
         ctx.save();
-        drawRoundedRectPath(ctx, fx + gatePadX, gateY, gateW, gateH, 8);
+        drawRoundedRectPath(ctx, fx + gatePadX, gateY, gateW, gateH, 4);
         ctx.clip();
-        ctx.fillStyle = '#18181e';
+        ctx.fillStyle = '#121216';
         ctx.fillRect(fx + gatePadX, gateY, gateW, gateH);
 
         var img = loadedImgs[i];
@@ -2033,46 +2028,28 @@ renderVals() {
           var dh = img.naturalHeight * scale;
           ctx.drawImage(img, fx + gatePadX + (gateW - dw) / 2, gateY + (gateH - dh) / 2, dw, dh);
         }
-        // Subtle optical film gate vignette
-        var vig = ctx.createLinearGradient(0, gateY, 0, gateY + gateH);
-        vig.addColorStop(0, 'rgba(0,0,0,0.18)');
-        vig.addColorStop(0.25, 'rgba(0,0,0,0)');
-        vig.addColorStop(0.75, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(0,0,0,0.22)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(fx + gatePadX, gateY, gateW, gateH);
         ctx.restore();
 
-        // Crisp inner gate hairline
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-        ctx.lineWidth = 1.5;
-        drawRoundedRectPath(ctx, fx + gatePadX, gateY, gateW, gateH, 8);
+        // Thin gate edge
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1;
+        drawRoundedRectPath(ctx, fx + gatePadX, gateY, gateW, gateH, 4);
         ctx.stroke();
 
-        // 8 Sprocket Holes per frame top & bottom (transparent cutouts + rim bevel)
+        // Bold studio-backlit sprockets (8 per frame, crisp light acetate cutouts like reference)
         var sprockets = 8;
-        var spSlot = frameW / sprockets;
+        var spSlot = FRAME_W / sprockets;
+        var spW = 24;
+        var spH = 26;
         for (var s = 0; s < sprockets; s++) {
-          var sx = fx + s * spSlot + (spSlot - 22) / 2;
-          // Punch Top Sprocket
-          ctx.save();
-          drawRoundedRectPath(ctx, sx, 18, 22, 30, 5);
-          ctx.clip();
-          ctx.clearRect(sx - 1, 17, 24, 32);
-          ctx.restore();
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-          ctx.lineWidth = 1.5;
-          drawRoundedRectPath(ctx, sx, 18, 22, 30, 5);
-          ctx.stroke();
+          var sx = fx + s * spSlot + (spSlot - spW) / 2;
 
-          // Punch Bottom Sprocket
-          ctx.save();
-          drawRoundedRectPath(ctx, sx, H - 48, 22, 30, 5);
-          ctx.clip();
-          ctx.clearRect(sx - 1, H - 49, 24, 32);
-          ctx.restore();
-          drawRoundedRectPath(ctx, sx, H - 48, 22, 30, 5);
-          ctx.stroke();
+          ctx.fillStyle = 'rgba(236,232,226,0.90)';
+          drawRoundedRectPath(ctx, sx, 13, spW, spH, 4);
+          ctx.fill();
+
+          drawRoundedRectPath(ctx, sx, H - 13 - spH, spW, spH, 4);
+          ctx.fill();
         }
       }
 
@@ -2087,6 +2064,8 @@ renderVals() {
       im.src = item.src;
     });
 
+    canvas.__frameAspect = FRAME_W / H;
+    canvas.__numFrames = N;
     return canvas;
   }
 
@@ -2132,19 +2111,19 @@ renderVals() {
     var camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     camera.position.set(0, 0, 10);
 
-    // Studio three-point lighting + crimson glow key
-    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-    var crimsonKey = new THREE.PointLight(0xff3d5e, 14, 24);
-    crimsonKey.position.set(-2.2, 1.4, 4.5);
+    // Studio lighting: crisp key from camera-left-front & deep natural falloff inside the back curl
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    var keyFront = new THREE.DirectionalLight(0xfff5ec, 2.35);
+    keyFront.position.set(-2.5, 2.5, 7.5);
+    scene.add(keyFront);
+
+    var crimsonKey = new THREE.PointLight(0xff3d5e, 7, 18);
+    crimsonKey.position.set(-3.2, 1.0, 4.2);
     scene.add(crimsonKey);
 
-    var studioRim = new THREE.DirectionalLight(0xf2f0ee, 1.85);
-    studioRim.position.set(4.5, 4.0, 4.5);
+    var studioRim = new THREE.DirectionalLight(0xf2f0ee, 0.9);
+    studioRim.position.set(4.5, 3.5, 2.5);
     scene.add(studioRim);
-
-    var backRim = new THREE.PointLight(0xff3d5e, 9, 18);
-    backRim.position.set(1.8, 0.8, -3.5);
-    scene.add(backRim);
 
     var pivotGroup = new THREE.Group();
     scene.add(pivotGroup);
@@ -2164,12 +2143,12 @@ renderVals() {
     if (THREE.SRGBColorSpace) filmTex.colorSpace = THREE.SRGBColorSpace;
     filmTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
 
-    // Z = 0 Portrait Cutout Plane: crisp anti-aliased edge (no grey fringe halo) + clean depth occlusion
+    // Z = 0 Portrait Cutout Plane: NoColorSpace + toneMapped:false keeps exact 1:1 original B&W contrast (NO dark gamma crush!)
     var portraitMat = null;
     var portraitMesh = null;
     var texLoader = new THREE.TextureLoader();
     texLoader.load(portraitImg.getAttribute('src') || './assets/profile.webp', function (pTex) {
-      if (THREE.SRGBColorSpace) pTex.colorSpace = THREE.SRGBColorSpace;
+      if (THREE.NoColorSpace) pTex.colorSpace = THREE.NoColorSpace;
       pTex.anisotropy = 4;
       portraitMat = new THREE.ShaderMaterial({
         uniforms: {
@@ -2186,12 +2165,13 @@ renderVals() {
           '  if (c.a < 0.35) discard;',
           '  float aL = texture2D(uMap, vUv - vec2(uTexel.x * 2.5, 0.0)).a;',
           '  float aR = texture2D(uMap, vUv + vec2(uTexel.x * 2.5, 0.0)).a;',
-          '  float edge = clamp(1.0 - min(aL, aR), 0.0, 1.0) * smoothstep(0.65, 0.98, c.a);',
-          '  vec3 col = c.rgb + vec3(1.0, 0.24, 0.37) * edge * 0.14 * (1.0 - vUv.x * 0.5);',
+          '  float edge = clamp(1.0 - min(aL, aR), 0.0, 1.0) * smoothstep(0.7, 0.98, c.a);',
+          '  vec3 col = c.rgb + vec3(1.0, 0.24, 0.37) * edge * 0.12 * (1.0 - vUv.x * 0.5);',
           '  gl_FragColor = vec4(col, c.a);',
           '}'
         ].join('\n'),
         transparent: true,
+        toneMapped: false,
         depthWrite: true,
         depthTest: true
       });
@@ -2201,8 +2181,8 @@ renderVals() {
       portraitImg.style.opacity = '0';
     });
 
-    // Curved 35mm Ribbon BufferGeometry along 3D helical spiral around z = 0 portrait
-    var SEGS = 148;
+    // Curved 35mm Ribbon BufferGeometry along tilted 2-turn helical spiral around z = 0 portrait
+    var SEGS = 180;
     var vCount = (SEGS + 1) * 2;
     var positions = new Float32Array(vCount * 3);
     var normals = new Float32Array(vCount * 3);
@@ -2222,16 +2202,15 @@ renderVals() {
       map: filmTex,
       emissiveMap: filmTex,
       emissive: new THREE.Color(0xffffff),
-      emissiveIntensity: 0.78,
-      roughness: 0.25,
-      metalness: 0.14,
-      alphaTest: 0.25,
+      emissiveIntensity: 0.38,
+      roughness: 0.22,
+      metalness: 0.12,
       side: THREE.DoubleSide
     });
     var filmMesh = new THREE.Mesh(filmGeo, filmMat);
     helixGroup.add(filmMesh);
 
-    var worldSpec = { pw: 3.4, ph: 4.5, halfW: 0.32 };
+    var worldSpec = { pw: 3.4, ph: 4.5, halfW: 0.44 };
 
     function syncLayout() {
       if (!stage.isConnected || stage.__mountedMode !== '3d') return;
@@ -2253,7 +2232,8 @@ renderVals() {
       pivotGroup.position.set(cx, cy, 0);
       worldSpec.pw = pw;
       worldSpec.ph = ph;
-      worldSpec.halfW = pw * 0.082;
+      // Rich bold cinema filmstrip height (~2x wider vertically for true 35mm visual impact)
+      worldSpec.halfW = pw * 0.135;
 
       if (portraitMesh) {
         portraitMesh.scale.set(pw, ph, 1);
@@ -2268,13 +2248,14 @@ renderVals() {
       var pw = worldSpec.pw;
       var ph = worldSpec.ph;
       var rx = pw * 0.54;
-      var rz = pw * 0.52;
-      // 1.55 helical turns from bottom-right entry -> across front legs (+z) ->
-      // spiraling high behind upper shoulders/torso (-z) -> sweeping top-right exit
-      var theta = -0.18 * Math.PI + s * 2.35 * Math.PI;
+      var rz = pw * 0.50;
+      // Diagonal tilted 1.7-turn 3D corkscrew: wraps front lower legs -> behind torso & upper shoulder -> top-right exit
+      var theta = -0.18 * Math.PI + s * 2.55 * Math.PI;
       var x = rx * Math.cos(theta);
       var z = rz * Math.sin(theta);
-      var y = -ph * 0.38 + s * ph * 0.86;
+      var baseY = -ph * 0.36 + s * ph * 0.80;
+      // Gentle diagonal tilt matching Emma Parker filmstrip sweep
+      var y = baseY + x * 0.16;
       out.set(x, y, z);
       return out;
     }
@@ -2285,22 +2266,39 @@ renderVals() {
     var rad = new THREE.Vector3();
     var side = new THREE.Vector3();
     var nrm = new THREE.Vector3();
+    var pts = [];
+    for (var k = 0; k <= SEGS; k++) pts.push(new THREE.Vector3());
+    var cumDist = new Float32Array(SEGS + 1);
 
     function updateHelixRibbon(scrollProg, idleSec) {
-      var span = 0.78;
-      var startS = 0.02 + scrollProg * 0.44;
+      var span = 0.82;
+      var startS = -0.02 + scrollProg * 0.44;
       var posArr = filmGeo.attributes.position.array;
       var nrmArr = filmGeo.attributes.normal.array;
       var uvArr = filmGeo.attributes.uv.array;
       var hw = worldSpec.halfW;
 
-      // Positive U offset + inverted U mapping makes every frame & KODAK code read cleanly left-to-right
-      filmTex.offset.x = (idleSec * 0.028 + scrollProg * 0.55);
+      // Exact physical width of one 12-frame texture loop -> 100% ZERO STRETCH
+      var oneCycleLen = (hw * 2) * filmCanvas.__frameAspect * filmCanvas.__numFrames;
 
       for (var i = 0; i <= SEGS; i++) {
         var f = i / SEGS;
         var s = startS + f * span;
-        sampleHelix(s, pA);
+        sampleHelix(s, pts[i]);
+        if (i === 0) {
+          cumDist[0] = 0;
+        } else {
+          cumDist[i] = cumDist[i - 1] + pts[i].distanceTo(pts[i - 1]);
+        }
+      }
+
+      // Slide texture along arc-length smoothly with scroll + gentle idle drift
+      filmTex.offset.x = (idleSec * 0.025 + scrollProg * 0.48);
+
+      for (var i = 0; i <= SEGS; i++) {
+        var f = i / SEGS;
+        var s = startS + f * span;
+        pA.copy(pts[i]);
         sampleHelix(s + 0.004, pB);
 
         tan.subVectors(pB, pA).normalize();
@@ -2319,7 +2317,8 @@ renderVals() {
         nrmArr[vi]     = nrm.x; nrmArr[vi + 1] = nrm.y; nrmArr[vi + 2] = nrm.z;
         nrmArr[vi + 3] = nrm.x; nrmArr[vi + 4] = nrm.y; nrmArr[vi + 5] = nrm.z;
 
-        var u = (1 - f) * 0.85;
+        // Exact arc-length UV coordinate (negative sign makes text read left-to-right on front sweep!)
+        var u = 10.0 - (cumDist[i] / oneCycleLen);
         var uvi = i * 4;
         uvArr[uvi]     = u; uvArr[uvi + 1] = 1;
         uvArr[uvi + 2] = u; uvArr[uvi + 3] = 0;
@@ -2445,27 +2444,34 @@ renderVals() {
       var p2 = { x: w * 0.72, y: h * 0.16 };
       var p3 = { x: w * 0.98, y: h * 0.44 };
 
-      var segs = 56;
-      var stripH = Math.max(46, w * 0.145);
-      var texOffset = (sec * 0.04 + scrollF * 0.4) % 1;
+      var segs = 64;
+      var stripH = Math.max(54, w * 0.165);
+      var oneCyclePx = stripH * filmCanvas.__frameAspect * filmCanvas.__numFrames;
+      var texPxOffset = (sec * 42 + scrollF * 520);
+      var accDist = 0;
+      var prevPt = bezierPt(0, p0, p1, p2, p3);
 
       for (var i = 0; i < segs; i++) {
-        var t0 = i / segs;
-        var t1 = (i + 1.04) / segs;
-        var pt0 = bezierPt(t0, p0, p1, p2, p3);
-        var pt1 = bezierPt(Math.min(1, t1), p0, p1, p2, p3);
-        var ang = Math.atan2(pt1.y - pt0.y, pt1.x - pt0.x);
-        var len = Math.hypot(pt1.x - pt0.x, pt1.y - pt0.y) + 1.2;
+        var t1 = (i + 1) / segs;
+        var nextPt = bezierPt(t1, p0, p1, p2, p3);
+        var len = Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y);
+        var ang = Math.atan2(nextPt.y - prevPt.y, nextPt.x - prevPt.x);
 
-        var u = ((t0 * 0.55 + texOffset) % 1 + 1) % 1;
-        var sx = u * (filmCanvas.width - 12);
+        // Lock mobile 2D canvas slice width strictly to 1:1 aspect ratio
+        var srcX = ((accDist + texPxOffset) / oneCyclePx) * filmCanvas.width;
+        srcX = ((srcX % filmCanvas.width) + filmCanvas.width) % filmCanvas.width;
+        var srcW = (len / oneCyclePx) * filmCanvas.width;
+        if (srcX + srcW > filmCanvas.width) srcW = filmCanvas.width - srcX;
 
         ctx.save();
-        ctx.translate(pt0.x, pt0.y);
+        ctx.translate(prevPt.x, prevPt.y);
         ctx.rotate(ang);
-        ctx.globalAlpha = 0.92;
-        ctx.drawImage(filmCanvas, sx, 0, filmCanvas.width / segs * 0.58, filmCanvas.height, 0, -stripH * 0.5, len, stripH);
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(filmCanvas, srcX, 0, Math.max(1, srcW), filmCanvas.height, 0, -stripH * 0.5, len + 1.2, stripH);
         ctx.restore();
+
+        accDist += len;
+        prevPt = nextPt;
       }
 
       requestAnimationFrame(tick);
