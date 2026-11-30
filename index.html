@@ -31,7 +31,7 @@ nav .nav-link::after{content:'';position:absolute;left:0;right:0;bottom:6px;heig
 nav .nav-link.active::after{transform:scaleX(1)}
 .btn-primary svg,.nav-link svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .name-a,.name-b{transition:font-weight .6s cubic-bezier(.2,.7,.2,1)}
-.photo-wrap img{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.photo-wrap > img.hero-portrait{transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .35s ease}
 .tile{transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,background .3s}
 .tile-icon{transition:background .3s,color .3s}
 .ph{transition:border-color .3s,color .3s,background .3s}
@@ -59,7 +59,25 @@ nav .nav-link:hover::after,nav .nav-link:focus-visible::after{transform:scaleX(1
 .btn-primary:hover svg,.nav-link:hover svg{transform:translate(3px,-3px)}
 .name-a:hover{font-weight:200!important}
 .name-b:hover{font-weight:800!important}
-.photo-wrap:hover img{transform:scale(1.02)}
+.photo-wrap:hover > img.hero-portrait{transform:scale(1.02)}
+/* CUSTOM VIEWFINDER RETICLE CURSOR & 3D FILMSTRIP HERO */
+@media (hover:hover) and (pointer:fine){
+html.has-vf-cursor,html.has-vf-cursor *{cursor:none!important}
+.vf-cursor{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;font-weight:500;line-height:1;color:rgba(242,240,238,0.88);text-shadow:0 1px 6px rgba(0,0,0,0.8);opacity:0;transform:translate3d(-120px,-120px,0);transition:opacity .2s,gap .22s cubic-bezier(.2,.7,.2,1),color .2s;will-change:transform}
+.vf-cursor.is-visible{opacity:1}
+.vf-cursor .vf-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(255,61,94,0.85);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+.vf-cursor.is-active{gap:9px;color:#FFFFFF}
+.vf-cursor.is-active .vf-dot{transform:scale(1.55)}
+.vf-cursor.is-pressed .vf-dot{transform:scale(0.6)}
+}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.vf-cursor{display:none!important}}
+.hero-filmstrip-stage{position:absolute;left:-34%;right:-42%;top:-20%;bottom:-6%;pointer-events:none;z-index:2}
+.hero-filmstrip-stage.is-webgl{z-index:6}
+.hero-filmstrip-stage canvas{display:block;width:100%;height:100%;pointer-events:none}
+@media (max-width:767px){
+.hero-filmstrip-stage{left:-16%;right:-16%;top:-8%;bottom:4%;z-index:2!important}
+}
+@media (prefers-reduced-motion:reduce){.hero-filmstrip-stage{display:none!important}}
 .tile:hover{transform:translateY(-6px);border-color:#5A5A62!important;background:#16161A!important}
 .tile:hover .tile-icon{background:#F2F0EE!important;color:#0B0B0D!important}
 .ph:hover{border-color:var(--accent)!important;color:#F2F0EE!important;background:#16161A!important}
@@ -211,7 +229,7 @@ figure:hover .video-play-btn svg{transform:scale(1.06)}
       <div id="hero-glow" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: {{glow}}; opacity: {{spotOpacity}}; transition: opacity 0.5s"></div>
       <div id="hero-spot" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(var(--accent) 1.6px, transparent 2.2px); background-size: 28px 28px; -webkit-mask-image: {{spotMask}}; mask-image: {{spotMask}}; opacity: {{spotOpacity}}; transition: opacity 0.5s"></div>
       <div class="hero-inner" style="position: relative; max-width: 1200px; margin: 0 auto; padding: 64px 24px 0; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 48px">
-      <div class="hero-text" style="flex: 1 1 440px; min-width: min(100%, 340px); padding-bottom: 72px">
+      <div class="hero-text" style="position: relative; z-index: 10; flex: 1 1 440px; min-width: min(100%, 340px); padding-bottom: 72px">
         <p class="rise" style="margin: 0 0 28px; font-size: 13px; font-weight: 400; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent)">Graphic Designer / Video Editor</p>
         <h1 class="rise-2 hero-title" style="margin: 0; font-size: clamp(64px, 10vw, 136px); line-height: 0.92; letter-spacing: -0.045em; text-transform: uppercase">
           <span class="name-a" style="display: block; width: fit-content; font-weight: 800">Parvez</span>
@@ -228,8 +246,9 @@ figure:hover .video-play-btn svg{transform:scale(1.06)}
         <p class="rise-3" style="margin: 44px 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.04em; color: #9A969A">Now at Doin.Tech · Dhaka, Bangladesh</p>
       </div>
 
-      <div class="rise-2 photo-wrap" style="flex: 1 1 420px; min-width: min(100%, 320px); width: 100%; max-width: 580px; margin: 0 auto; margin-bottom: -130px; position: relative; display: flex; align-items: flex-end; justify-content: center; align-self: flex-end">
-        <img src="./assets/profile.webp" fetchpriority="high" decoding="async" alt="Parvez Alam" style="display: block; width: 100%; height: auto; max-height: none; object-fit: contain; object-position: bottom; vertical-align: bottom; filter: drop-shadow(0 16px 36px rgba(0,0,0,0.6));">
+      <div class="rise-2 photo-wrap" style="flex: 1 1 420px; min-width: min(100%, 320px); width: 100%; max-width: 580px; margin: 0 auto; margin-bottom: -130px; position: relative; z-index: 5; display: flex; align-items: flex-end; justify-content: center; align-self: flex-end">
+        <div id="hero-filmstrip-stage" class="hero-filmstrip-stage" aria-hidden="true"></div>
+        <img class="hero-portrait" src="./assets/profile.webp" fetchpriority="high" decoding="async" alt="Parvez Alam" style="position: relative; z-index: 5; pointer-events: none; display: block; width: 100%; height: auto; max-height: none; object-fit: contain; object-position: bottom; vertical-align: bottom; filter: drop-shadow(0 16px 36px rgba(0,0,0,0.6));">
       </div>
       </div>
     </section>
@@ -1857,6 +1876,654 @@ renderVals() {
       SFX.filterSnap();
     }
   });
+})();
+
+/* MINIMAL VIEWFINDER RETICLE CURSOR [ • ] */
+(function () {
+  if (!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var cursorEl = document.createElement('div');
+  cursorEl.id = 'vf-cursor';
+  cursorEl.className = 'vf-cursor';
+  cursorEl.setAttribute('aria-hidden', 'true');
+  cursorEl.innerHTML = '<span>[</span><span class="vf-dot"></span><span>]</span>';
+  document.body.appendChild(cursorEl);
+
+  var tx = -120, ty = -120, cx = -120, cy = -120;
+  var visible = false;
+  var rafId = 0;
+
+  function tick() {
+    cx += (tx - cx) * 0.24;
+    cy += (ty - cy) * 0.24;
+    cursorEl.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0) translate(-50%,-50%)';
+    if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    if (!visible) {
+      visible = true;
+      cx = e.clientX;
+      cy = e.clientY;
+      cursorEl.classList.add('is-visible');
+      document.documentElement.classList.add('has-vf-cursor');
+    }
+    tx = e.clientX;
+    ty = e.clientY;
+    var active = !!(e.target && e.target.closest && e.target.closest('a, button, label.chip, .tile, .feat-side, .acting-card, [data-video-play]'));
+    cursorEl.classList.toggle('is-active', active);
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') cursorEl.classList.add('is-pressed');
+  }, { passive: true });
+  document.addEventListener('pointerup', function () {
+    cursorEl.classList.remove('is-pressed');
+  }, { passive: true });
+  document.addEventListener('mouseleave', function () {
+    visible = false;
+    cursorEl.classList.remove('is-visible');
+    document.documentElement.classList.remove('has-vf-cursor');
+  });
+})();
+
+/* 3D ANALOG FILMSTRIP HELIX HERO (Three.js + GSAP ScrollTrigger on Desktop, Lightweight 2D Canvas on Mobile) */
+(function () {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var ASSETS = [
+    { src: './assets/featured-robot-thumb.jpg', code: '01A' },
+    { src: './assets/dc73739a6dce4ce38e075bb0bd0a4628.jpg', code: '02A' },
+    { src: './assets/meta-video-trade2sync-one-less-channel-thumb.jpg', code: '03A' },
+    { src: './assets/db0ffbdff18c7f2ada0d64bccef359c5.jpg', code: '04A' },
+    { src: './assets/tsc-mobile-app-banner.jpg', code: '05A' },
+    { src: './assets/d8066980b05d701d6f293609e5183ca2.jpg', code: '06A' },
+    { src: './assets/trade2sync-tradingview-copier.jpg', code: '07A' },
+    { src: './assets/d9eae4d885b55fb0050770b51bd2f2f0.jpg', code: '08A' },
+    { src: './assets/employee-recognition-kaizen-board.jpg', code: '09A' },
+    { src: './assets/5e93735fca8f39303407d6b39f84e430.jpg', code: '10A' },
+    { src: './assets/yt-NvNa5-fmFVc.jpg', code: '11A' },
+    { src: './assets/2593e34676a3ec66e9faad85767f0dcf.jpg', code: '12A' }
+  ];
+
+  function createFilmstripCanvas(onUpdate) {
+    var N = ASSETS.length;
+    var W = 4096;
+    var H = 512;
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var loadedImgs = new Array(N);
+
+    function drawRoundedRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function repaint() {
+      ctx.clearRect(0, 0, W, H);
+      // Matte celluloid black stock base
+      var baseGrad = ctx.createLinearGradient(0, 0, 0, H);
+      baseGrad.addColorStop(0, '#141418');
+      baseGrad.addColorStop(0.08, '#0b0b0e');
+      baseGrad.addColorStop(0.92, '#0b0b0e');
+      baseGrad.addColorStop(1, '#141418');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle glossy acetate top/bottom border lines
+      ctx.fillStyle = 'rgba(242,240,238,0.16)';
+      ctx.fillRect(0, 2, W, 2);
+      ctx.fillRect(0, H - 4, W, 2);
+
+      var frameW = W / N;
+      var gatePadX = 16;
+      var gateY = 82;
+      var gateH = H - 164; // 348px tall vibrant film frame
+      var gateW = frameW - gatePadX * 2;
+
+      for (var i = 0; i < N; i++) {
+        var fx = i * frameW;
+
+        // Top & bottom edge-code film typography
+        ctx.font = '600 12px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(242,240,238,0.48)';
+        ctx.fillText('KODAK 5219 · 35MM', fx + 18, 66);
+        ctx.fillStyle = '#FF3D5E';
+        ctx.fillText('▸ ' + ASSETS[i].code, fx + frameW - 64, 66);
+
+        ctx.fillStyle = 'rgba(242,240,238,0.42)';
+        ctx.fillText('PARVEZ ALAM · 24FPS', fx + 18, H - 64);
+        ctx.fillStyle = 'rgba(255,61,94,0.85)';
+        ctx.fillText('FRM ' + (i + 1 < 10 ? '0' : '') + (i + 1), fx + frameW - 76, H - 64);
+
+        // Inter-frame matte divider line
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(fx + 1, gateY, 2, gateH);
+
+        // Rounded Cinema Film Gate
+        ctx.save();
+        drawRoundedRectPath(ctx, fx + gatePadX, gateY, gateW, gateH, 8);
+        ctx.clip();
+        ctx.fillStyle = '#18181e';
+        ctx.fillRect(fx + gatePadX, gateY, gateW, gateH);
+
+        var img = loadedImgs[i];
+        if (img && img.complete && img.naturalWidth > 0) {
+          var scale = Math.max(gateW / img.naturalWidth, gateH / img.naturalHeight);
+          var dw = img.naturalWidth * scale;
+          var dh = img.naturalHeight * scale;
+          ctx.drawImage(img, fx + gatePadX + (gateW - dw) / 2, gateY + (gateH - dh) / 2, dw, dh);
+        }
+        // Subtle optical film gate vignette
+        var vig = ctx.createLinearGradient(0, gateY, 0, gateY + gateH);
+        vig.addColorStop(0, 'rgba(0,0,0,0.18)');
+        vig.addColorStop(0.25, 'rgba(0,0,0,0)');
+        vig.addColorStop(0.75, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.22)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(fx + gatePadX, gateY, gateW, gateH);
+        ctx.restore();
+
+        // Crisp inner gate hairline
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1.5;
+        drawRoundedRectPath(ctx, fx + gatePadX, gateY, gateW, gateH, 8);
+        ctx.stroke();
+
+        // 8 Sprocket Holes per frame top & bottom (transparent cutouts + rim bevel)
+        var sprockets = 8;
+        var spSlot = frameW / sprockets;
+        for (var s = 0; s < sprockets; s++) {
+          var sx = fx + s * spSlot + (spSlot - 22) / 2;
+          // Punch Top Sprocket
+          ctx.save();
+          drawRoundedRectPath(ctx, sx, 18, 22, 30, 5);
+          ctx.clip();
+          ctx.clearRect(sx - 1, 17, 24, 32);
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1.5;
+          drawRoundedRectPath(ctx, sx, 18, 22, 30, 5);
+          ctx.stroke();
+
+          // Punch Bottom Sprocket
+          ctx.save();
+          drawRoundedRectPath(ctx, sx, H - 48, 22, 30, 5);
+          ctx.clip();
+          ctx.clearRect(sx - 1, H - 49, 24, 32);
+          ctx.restore();
+          drawRoundedRectPath(ctx, sx, H - 48, 22, 30, 5);
+          ctx.stroke();
+        }
+      }
+
+      if (onUpdate) onUpdate();
+    }
+
+    repaint();
+    ASSETS.forEach(function (item, idx) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () { loadedImgs[idx] = im; repaint(); };
+      im.src = item.src;
+    });
+
+    return canvas;
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function mountDesktop3D(stage, hero, portraitImg) {
+    if (stage.__mountedMode === '3d') return;
+    stage.__mountedMode = '3d';
+    if (stage.__canvas && stage.__canvas.parentNode === stage) {
+      stage.removeChild(stage.__canvas);
+    }
+
+    var canvas = document.createElement('canvas');
+    stage.__canvas = canvas;
+    stage.appendChild(canvas);
+
+    var THREE = window.THREE;
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    } catch (_) {
+      mountMobile2D(stage, hero, portraitImg, true);
+      return;
+    }
+
+    stage.classList.add('is-webgl');
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0, 10);
+
+    // Studio three-point lighting + crimson glow key
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    var crimsonKey = new THREE.PointLight(0xff3d5e, 14, 24);
+    crimsonKey.position.set(-2.2, 1.4, 4.5);
+    scene.add(crimsonKey);
+
+    var studioRim = new THREE.DirectionalLight(0xf2f0ee, 1.85);
+    studioRim.position.set(4.5, 4.0, 4.5);
+    scene.add(studioRim);
+
+    var backRim = new THREE.PointLight(0xff3d5e, 9, 18);
+    backRim.position.set(1.8, 0.8, -3.5);
+    scene.add(backRim);
+
+    var pivotGroup = new THREE.Group();
+    scene.add(pivotGroup);
+
+    var portraitGroup = new THREE.Group();
+    var helixGroup = new THREE.Group();
+    pivotGroup.add(portraitGroup);
+    pivotGroup.add(helixGroup);
+
+    var filmTex;
+    var filmCanvas = createFilmstripCanvas(function () {
+      if (filmTex) filmTex.needsUpdate = true;
+    });
+    filmTex = new THREE.CanvasTexture(filmCanvas);
+    filmTex.wrapS = THREE.RepeatWrapping;
+    filmTex.wrapT = THREE.ClampToEdgeWrapping;
+    if (THREE.SRGBColorSpace) filmTex.colorSpace = THREE.SRGBColorSpace;
+    filmTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+
+    // Z = 0 Portrait Cutout Plane: crisp anti-aliased edge (no grey fringe halo) + clean depth occlusion
+    var portraitMat = null;
+    var portraitMesh = null;
+    var texLoader = new THREE.TextureLoader();
+    texLoader.load(portraitImg.getAttribute('src') || './assets/profile.webp', function (pTex) {
+      if (THREE.SRGBColorSpace) pTex.colorSpace = THREE.SRGBColorSpace;
+      pTex.anisotropy = 4;
+      portraitMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: pTex },
+          uTexel: { value: new THREE.Vector2(1 / 960, 1 / 1286) }
+        },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: [
+          'uniform sampler2D uMap;',
+          'uniform vec2 uTexel;',
+          'varying vec2 vUv;',
+          'void main(){',
+          '  vec4 c = texture2D(uMap, vUv);',
+          '  if (c.a < 0.35) discard;',
+          '  float aL = texture2D(uMap, vUv - vec2(uTexel.x * 2.5, 0.0)).a;',
+          '  float aR = texture2D(uMap, vUv + vec2(uTexel.x * 2.5, 0.0)).a;',
+          '  float edge = clamp(1.0 - min(aL, aR), 0.0, 1.0) * smoothstep(0.65, 0.98, c.a);',
+          '  vec3 col = c.rgb + vec3(1.0, 0.24, 0.37) * edge * 0.14 * (1.0 - vUv.x * 0.5);',
+          '  gl_FragColor = vec4(col, c.a);',
+          '}'
+        ].join('\n'),
+        transparent: true,
+        depthWrite: true,
+        depthTest: true
+      });
+      portraitMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), portraitMat);
+      portraitGroup.add(portraitMesh);
+      syncLayout();
+      portraitImg.style.opacity = '0';
+    });
+
+    // Curved 35mm Ribbon BufferGeometry along 3D helical spiral around z = 0 portrait
+    var SEGS = 148;
+    var vCount = (SEGS + 1) * 2;
+    var positions = new Float32Array(vCount * 3);
+    var normals = new Float32Array(vCount * 3);
+    var uvs = new Float32Array(vCount * 2);
+    var indices = [];
+    for (var i = 0; i < SEGS; i++) {
+      var a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+    var filmGeo = new THREE.BufferGeometry();
+    filmGeo.setIndex(indices);
+    filmGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    filmGeo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    filmGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+
+    var filmMat = new THREE.MeshStandardMaterial({
+      map: filmTex,
+      emissiveMap: filmTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.78,
+      roughness: 0.25,
+      metalness: 0.14,
+      alphaTest: 0.25,
+      side: THREE.DoubleSide
+    });
+    var filmMesh = new THREE.Mesh(filmGeo, filmMat);
+    helixGroup.add(filmMesh);
+
+    var worldSpec = { pw: 3.4, ph: 4.5, halfW: 0.32 };
+
+    function syncLayout() {
+      if (!stage.isConnected || stage.__mountedMode !== '3d') return;
+      var sRect = stage.getBoundingClientRect();
+      var pRect = portraitImg.getBoundingClientRect();
+      if (!sRect.width || !sRect.height || !pRect.width) return;
+
+      renderer.setSize(sRect.width, sRect.height, false);
+      camera.aspect = sRect.width / sRect.height;
+      camera.updateProjectionMatrix();
+
+      var visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      var pxToWorld = visH / sRect.height;
+      var pw = pRect.width * pxToWorld;
+      var ph = pRect.height * pxToWorld;
+      var cx = ((pRect.left + pRect.width * 0.5) - (sRect.left + sRect.width * 0.5)) * pxToWorld;
+      var cy = -((pRect.top + pRect.height * 0.5) - (sRect.top + sRect.height * 0.5)) * pxToWorld;
+
+      pivotGroup.position.set(cx, cy, 0);
+      worldSpec.pw = pw;
+      worldSpec.ph = ph;
+      worldSpec.halfW = pw * 0.082;
+
+      if (portraitMesh) {
+        portraitMesh.scale.set(pw, ph, 1);
+      }
+    }
+
+    syncLayout();
+    window.addEventListener('resize', syncLayout, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(syncLayout).observe(stage);
+
+    function sampleHelix(s, out) {
+      var pw = worldSpec.pw;
+      var ph = worldSpec.ph;
+      var rx = pw * 0.54;
+      var rz = pw * 0.52;
+      // 1.55 helical turns from bottom-right entry -> across front legs (+z) ->
+      // spiraling high behind upper shoulders/torso (-z) -> sweeping top-right exit
+      var theta = -0.18 * Math.PI + s * 2.35 * Math.PI;
+      var x = rx * Math.cos(theta);
+      var z = rz * Math.sin(theta);
+      var y = -ph * 0.38 + s * ph * 0.86;
+      out.set(x, y, z);
+      return out;
+    }
+
+    var pA = new THREE.Vector3();
+    var pB = new THREE.Vector3();
+    var tan = new THREE.Vector3();
+    var rad = new THREE.Vector3();
+    var side = new THREE.Vector3();
+    var nrm = new THREE.Vector3();
+
+    function updateHelixRibbon(scrollProg, idleSec) {
+      var span = 0.78;
+      var startS = 0.02 + scrollProg * 0.44;
+      var posArr = filmGeo.attributes.position.array;
+      var nrmArr = filmGeo.attributes.normal.array;
+      var uvArr = filmGeo.attributes.uv.array;
+      var hw = worldSpec.halfW;
+
+      // Positive U offset + inverted U mapping makes every frame & KODAK code read cleanly left-to-right
+      filmTex.offset.x = (idleSec * 0.028 + scrollProg * 0.55);
+
+      for (var i = 0; i <= SEGS; i++) {
+        var f = i / SEGS;
+        var s = startS + f * span;
+        sampleHelix(s, pA);
+        sampleHelix(s + 0.004, pB);
+
+        tan.subVectors(pB, pA).normalize();
+        rad.set(pA.x, 0, pA.z).normalize();
+        side.crossVectors(rad, tan).normalize();
+        nrm.crossVectors(tan, side).normalize();
+
+        var vi = i * 6;
+        posArr[vi]     = pA.x - side.x * hw;
+        posArr[vi + 1] = pA.y - side.y * hw;
+        posArr[vi + 2] = pA.z - side.z * hw;
+        posArr[vi + 3] = pA.x + side.x * hw;
+        posArr[vi + 4] = pA.y + side.y * hw;
+        posArr[vi + 5] = pA.z + side.z * hw;
+
+        nrmArr[vi]     = nrm.x; nrmArr[vi + 1] = nrm.y; nrmArr[vi + 2] = nrm.z;
+        nrmArr[vi + 3] = nrm.x; nrmArr[vi + 4] = nrm.y; nrmArr[vi + 5] = nrm.z;
+
+        var u = (1 - f) * 0.85;
+        var uvi = i * 4;
+        uvArr[uvi]     = u; uvArr[uvi + 1] = 1;
+        uvArr[uvi + 2] = u; uvArr[uvi + 3] = 0;
+      }
+      filmGeo.attributes.position.needsUpdate = true;
+      filmGeo.attributes.normal.needsUpdate = true;
+      filmGeo.attributes.uv.needsUpdate = true;
+      filmGeo.computeBoundingSphere();
+    }
+
+    // Mouse parallax & ScrollTrigger integration
+    var mouseX = 0, mouseY = 0, curMX = 0, curMY = 0;
+    var targetScroll = 0, curScroll = 0;
+
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = hero.getBoundingClientRect();
+      mouseX = ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2;
+      mouseY = ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2;
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function () {
+      mouseX = 0; mouseY = 0;
+    });
+
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      stage.__stInstance = window.ScrollTrigger.create({
+        trigger: hero,
+        start: 'top top',
+        end: '+=460',
+        pin: true,
+        scrub: 1.0,
+        invalidateOnRefresh: true,
+        onUpdate: function (self) {
+          targetScroll = self.progress;
+        }
+      });
+    } else {
+      window.addEventListener('scroll', function () {
+        var h = hero.offsetHeight || 600;
+        targetScroll = Math.max(0, Math.min(1, window.scrollY / (h * 0.7)));
+      }, { passive: true });
+    }
+
+    var startTime = performance.now();
+    function renderLoop(now) {
+      if (!stage.isConnected || stage.__mountedMode !== '3d') {
+        renderer.dispose();
+        return;
+      }
+      var sec = (now - startTime) * 0.001;
+      curScroll += (targetScroll - curScroll) * 0.095;
+      curMX += (mouseX - curMX) * 0.065;
+      curMY += (mouseY - curMY) * 0.065;
+
+      var driftScroll = Math.max(0, Math.min(1, curScroll + Math.sin(sec * 0.55) * 0.015));
+      updateHelixRibbon(driftScroll, sec);
+
+      portraitGroup.rotation.y = curMX * 0.05;
+      portraitGroup.rotation.x = -curMY * 0.03;
+      helixGroup.rotation.y = curMX * 0.13 + Math.sin(sec * 0.45) * 0.025;
+      helixGroup.rotation.x = -curMY * 0.08 + Math.cos(sec * 0.35) * 0.02;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(renderLoop);
+    }
+    requestAnimationFrame(renderLoop);
+  }
+
+  function mountMobile2D(stage, hero, portraitImg) {
+    if (stage.__mountedMode === '2d') return;
+    stage.__mountedMode = '2d';
+    if (stage.__stInstance) {
+      try { stage.__stInstance.kill(); } catch (_) {}
+      stage.__stInstance = null;
+    }
+    stage.classList.remove('is-webgl');
+    portraitImg.style.opacity = '1';
+    if (stage.__canvas && stage.__canvas.parentNode === stage) {
+      stage.removeChild(stage.__canvas);
+    }
+
+    var canvas = document.createElement('canvas');
+    stage.__canvas = canvas;
+    stage.appendChild(canvas);
+    var ctx = canvas.getContext('2d');
+
+    var filmCanvas = createFilmstripCanvas();
+    var w = 360, h = 440;
+
+    function resize() {
+      if (!stage.isConnected) return;
+      var r = stage.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(200, r.width);
+      h = Math.max(260, r.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+
+    function bezierPt(t, p0, p1, p2, p3) {
+      var u = 1 - t;
+      return {
+        x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+        y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y
+      };
+    }
+
+    var startT = performance.now();
+    function tick(now) {
+      if (!stage.isConnected || stage.__mountedMode !== '2d') return;
+      var sec = (now - startT) * 0.001;
+      var scrollF = Math.max(0, Math.min(1, window.scrollY / Math.max(300, hero.offsetHeight || 600)));
+
+      ctx.clearRect(0, 0, w, h);
+
+      var p0 = { x: w * 0.02, y: h * 0.68 };
+      var p1 = { x: w * 0.28, y: h * 0.22 };
+      var p2 = { x: w * 0.72, y: h * 0.16 };
+      var p3 = { x: w * 0.98, y: h * 0.44 };
+
+      var segs = 56;
+      var stripH = Math.max(46, w * 0.145);
+      var texOffset = (sec * 0.04 + scrollF * 0.4) % 1;
+
+      for (var i = 0; i < segs; i++) {
+        var t0 = i / segs;
+        var t1 = (i + 1.04) / segs;
+        var pt0 = bezierPt(t0, p0, p1, p2, p3);
+        var pt1 = bezierPt(Math.min(1, t1), p0, p1, p2, p3);
+        var ang = Math.atan2(pt1.y - pt0.y, pt1.x - pt0.x);
+        var len = Math.hypot(pt1.x - pt0.x, pt1.y - pt0.y) + 1.2;
+
+        var u = ((t0 * 0.55 + texOffset) % 1 + 1) % 1;
+        var sx = u * (filmCanvas.width - 12);
+
+        ctx.save();
+        ctx.translate(pt0.x, pt0.y);
+        ctx.rotate(ang);
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(filmCanvas, sx, 0, filmCanvas.width / segs * 0.58, filmCanvas.height, 0, -stripH * 0.5, len, stripH);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  var librariesPromise = null;
+  function ensureDesktopLibs() {
+    if (window.THREE && window.gsap && window.ScrollTrigger) return Promise.resolve();
+    if (librariesPromise) return librariesPromise;
+    librariesPromise = Promise.all([
+      loadScript('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),
+      loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js').then(function () {
+        return loadScript('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js');
+      })
+    ]);
+    return librariesPromise;
+  }
+
+  function tryBoot() {
+    var stage = document.getElementById('hero-filmstrip-stage');
+    if (!stage || !stage.closest('#dc-root')) return;
+    var hero = document.getElementById('hero');
+    var portrait = hero ? hero.querySelector('.hero-portrait') : null;
+    if (!hero || !portrait || stage.__bootingOrActive) return;
+    stage.__bootingOrActive = true;
+
+    function applyMode() {
+      var isDesktop = window.innerWidth >= 768;
+      if (isDesktop) {
+        if (stage.__mountedMode === '3d') return;
+        ensureDesktopLibs().then(function () {
+          if (window.innerWidth >= 768 && stage.isConnected) {
+            mountDesktop3D(stage, hero, portrait);
+          }
+        }).catch(function () {
+          mountMobile2D(stage, hero, portrait);
+        });
+      } else {
+        mountMobile2D(stage, hero, portrait);
+      }
+    }
+
+    // Defer 1 tick so React <x-dc> finishes committing before mounting canvas children
+    setTimeout(applyMode, 0);
+    var rTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(rTimer);
+      rTimer = setTimeout(applyMode, 180);
+    }, { passive: true });
+  }
+
+  tryBoot();
+  if (window.MutationObserver) {
+    new MutationObserver(tryBoot).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  window.addEventListener('DOMContentLoaded', tryBoot);
 })();
 </script>
 </body>
