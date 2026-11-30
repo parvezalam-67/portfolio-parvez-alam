@@ -317,9 +317,9 @@
           .hero-filmstrip-stage {
             position: absolute;
             left: -34%;
-            right: -42%;
-            top: -20%;
-            bottom: -6%;
+            right: -65vw;
+            top: -36%;
+            bottom: -18%;
             pointer-events: none;
             z-index: 2
           }
@@ -4165,15 +4165,17 @@ renderVals() {
             depthTest: true
           });
           portraitMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), portraitMat);
+          portraitMesh.renderOrder = 1;
           portraitGroup.add(portraitMesh);
           syncLayout();
         });
 
-        var SEGS = 180;
+        var SEGS = 210;
         var vCount = (SEGS + 1) * 2;
         var positions = new Float32Array(vCount * 3);
         var normals = new Float32Array(vCount * 3);
         var uvs = new Float32Array(vCount * 2);
+        var fades = new Float32Array(vCount);
         var indices = [];
         for (var i = 0; i < SEGS; i++) {
           var a = i * 2, b = a + 1, c = a + 2, d = a + 3;
@@ -4184,6 +4186,7 @@ renderVals() {
         filmGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         filmGeo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
         filmGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+        filmGeo.setAttribute('aFade', new THREE.BufferAttribute(fades, 1));
 
         var filmMat = new THREE.MeshStandardMaterial({
           map: filmTex,
@@ -4192,9 +4195,21 @@ renderVals() {
           emissiveIntensity: 0.38,
           roughness: 0.22,
           metalness: 0.12,
+          transparent: true,
+          depthWrite: true,
+          depthTest: true,
           side: THREE.DoubleSide
         });
+        filmMat.onBeforeCompile = function (shader) {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nattribute float aFade;\nvarying float vFade;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = aFade;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying float vFade;')
+            .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= vFade;');
+        };
         var filmMesh = new THREE.Mesh(filmGeo, filmMat);
+        filmMesh.renderOrder = 2;
         helixGroup.add(filmMesh);
 
         var worldSpec = { pw: 0, ph: 0, halfW: 0.44 };
@@ -4219,7 +4234,7 @@ renderVals() {
           pivotGroup.position.set(cx, cy, 0);
           worldSpec.pw = pw;
           worldSpec.ph = ph;
-          worldSpec.halfW = pw * 0.135;
+          worldSpec.halfW = pw * 0.132;
 
           if (portraitMesh && pw > 0.2 && ph > 0.2) {
             portraitMesh.scale.set(pw, ph, 1);
@@ -4240,12 +4255,46 @@ renderVals() {
           var ph = worldSpec.ph || 4.5;
           var rx = pw * 0.54;
           var rz = pw * 0.50;
-          var theta = 0.08 * Math.PI + s * 1.98 * Math.PI;
-          var x = rx * Math.cos(theta);
-          var z = rz * Math.sin(theta);
-          var baseY = -ph * 0.34 + s * ph * 0.68 + scrollLift * ph * 0.12;
-          var y = baseY + x * 0.15;
-          out.set(x, y, z);
+          var splitLow = 0.08;
+          var splitHigh = 0.84;
+          var kTheta = 2.15 * Math.PI;
+          var th0 = 0.10 * Math.PI;
+
+          if (s < splitLow) {
+            // Smooth C1 entry sweeping downward-right toward hero bottom-right with smooth fade
+            var thL = th0 + splitLow * kTheta;
+            var xL = rx * Math.cos(thL);
+            var zL = rz * Math.sin(thL);
+            var yL = -ph * 0.34 + splitLow * ph * 0.68 + scrollLift * ph * 0.10 + xL * 0.15;
+            var dxL = -rx * kTheta * Math.sin(thL);
+            var dyL = ph * 0.68 + dxL * 0.15;
+            var v = splitLow - s;
+            var x = xL - dxL * v + v * v * pw * 0.55;
+            var y = yL - dyL * v - v * v * ph * 0.85;
+            var z = zL;
+            out.set(x, y, z);
+          } else if (s <= splitHigh) {
+            var theta = th0 + s * kTheta;
+            var x = rx * Math.cos(theta);
+            var z = rz * Math.sin(theta);
+            var baseY = -ph * 0.34 + s * ph * 0.68 + scrollLift * ph * 0.10;
+            var y = baseY + x * 0.15;
+            out.set(x, y, z);
+          } else {
+            // C1 tangent flare out past raised hand cleanly upward past top hero edge (zero twist)
+            var thE = th0 + splitHigh * kTheta;
+            var xE = rx * Math.cos(thE);
+            var zE = rz * Math.sin(thE);
+            var yE = -ph * 0.34 + splitHigh * ph * 0.68 + scrollLift * ph * 0.10 + xE * 0.15;
+            var dxE = -rx * kTheta * Math.sin(thE);
+            var dyE = ph * 0.68 + dxE * 0.15;
+            var dzE = rz * kTheta * Math.cos(thE) * 0.12;
+            var u = s - splitHigh;
+            var x = xE + dxE * u + u * u * pw * 0.95;
+            var y = yE + dyE * u + u * u * ph * 1.85;
+            var z = zE + dzE * u;
+            out.set(x, y, z);
+          }
           return out;
         }
 
@@ -4259,12 +4308,18 @@ renderVals() {
         for (var k = 0; k <= SEGS; k++) pts.push(new THREE.Vector3());
         var cumDist = new Float32Array(SEGS + 1);
 
+        function smoothFade(t) {
+          var c = Math.max(0, Math.min(1, t));
+          return c * c * (3 - 2 * c);
+        }
+
         function updateHelixRibbon(scrollProg, idleSec) {
-          var span = 0.92;
-          var startS = -0.02 + scrollProg * 0.16;
+          var span = 1.30;
+          var startS = -0.05 + scrollProg * 0.14;
           var posArr = filmGeo.attributes.position.array;
           var nrmArr = filmGeo.attributes.normal.array;
           var uvArr = filmGeo.attributes.uv.array;
+          var fadeArr = filmGeo.attributes.aFade.array;
           var hw = worldSpec.halfW;
           var oneCycleLen = (hw * 2) * filmCanvas.__frameAspect * filmCanvas.__numFrames;
 
@@ -4289,6 +4344,11 @@ renderVals() {
 
             tan.subVectors(pB, pA).normalize();
             rad.set(pA.x, 0, pA.z).normalize();
+            if (s > 0.72) {
+              // Keep rad.z < 0 smoothly toward (-0.18, 0.12, -0.97) so the rear arc unrolls wide & flat up-right with ZERO 180-deg twist
+              var flareT = smoothFade((s - 0.72) / 0.28);
+              rad.lerp(new THREE.Vector3(-0.18, 0.12, -0.97).normalize(), flareT).normalize();
+            }
             side.crossVectors(rad, tan).normalize();
             nrm.crossVectors(tan, side).normalize();
 
@@ -4307,10 +4367,16 @@ renderVals() {
             var uvi = i * 4;
             uvArr[uvi] = u; uvArr[uvi + 1] = 1;
             uvArr[uvi + 2] = u; uvArr[uvi + 3] = 0;
+
+            // Smooth alpha fade at bottom-right entry tail ("Fade")
+            var alpha = smoothFade(f / 0.16);
+            fadeArr[i * 2] = alpha;
+            fadeArr[i * 2 + 1] = alpha;
           }
           filmGeo.attributes.position.needsUpdate = true;
           filmGeo.attributes.normal.needsUpdate = true;
           filmGeo.attributes.uv.needsUpdate = true;
+          filmGeo.attributes.aFade.needsUpdate = true;
           filmGeo.computeBoundingSphere();
         }
 
