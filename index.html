@@ -4319,8 +4319,8 @@ renderVals() {
           var theta = -0.28 * Math.PI + s * 2.95 * Math.PI;
           var x = cxOff + rx * Math.cos(theta);
           var z = rz * Math.sin(theta);
-          var baseY = -ph * 0.34 + s * ph * 0.44 + scrollLift * ph * 0.03;
-          var y = baseY - (x - cxOff) * 0.20;
+          var baseY = -ph * 0.45 + s * ph * 0.58 + scrollLift * ph * 0.03;
+          var y = baseY - (x - cxOff) * 0.15;
           out.set(x, y, z);
           return out;
         }
@@ -4347,7 +4347,7 @@ renderVals() {
           var nrmArr = filmGeo.attributes.normal.array;
           var uvArr = filmGeo.attributes.uv.array;
           var fadeArr = filmGeo.attributes.aFade.array;
-          var hw = worldSpec.halfW * 0.92;
+          var hw = worldSpec.halfW * 0.86;
           var oneCycleLen = (hw * 2) * filmCanvas.__frameAspect * filmCanvas.__numFrames;
 
           for (var i = 0; i <= SEGS; i++) {
