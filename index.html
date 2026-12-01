@@ -337,10 +337,10 @@
 
           @media (max-width:767px) {
             .hero-filmstrip-stage {
-              left: -16%;
-              right: -16%;
-              top: -8%;
-              bottom: 4%;
+              left: -26%;
+              right: -26%;
+              top: -12%;
+              bottom: -6%;
               z-index: 2 !important
             }
           }
@@ -4565,34 +4565,43 @@ renderVals() {
 
           ctx.clearRect(0, 0, w, h);
 
-          var p0 = { x: w * 0.02, y: h * 0.62 };
-          var p1 = { x: w * 0.28, y: h * 0.16 };
-          var p2 = { x: w * 0.72, y: h * 0.14 };
-          var p3 = { x: w * 0.98, y: h * 0.42 };
+          var p0 = { x: -w * 0.02, y: h * 0.62 };
+          var p1 = { x: w * 0.28, y: h * 0.34 };
+          var p2 = { x: w * 0.68, y: h * 0.24 };
+          var p3 = { x: w * 1.02, y: h * 0.08 };
 
-          var segs = 64;
-          var stripH = Math.max(54, w * 0.165);
+          var segs = 72;
+          var stripH = Math.max(52, w * 0.132);
           var oneCyclePx = stripH * filmCanvas.__frameAspect * filmCanvas.__numFrames;
           var texPxOffset = (sec * 42 + scrollF * 520);
           var accDist = 0;
           var prevPt = bezierPt(0, p0, p1, p2, p3);
 
           for (var i = 0; i < segs; i++) {
+            var tMid = (i + 0.5) / segs;
             var t1 = (i + 1) / segs;
             var nextPt = bezierPt(t1, p0, p1, p2, p3);
             var len = Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y);
             var ang = Math.atan2(nextPt.y - prevPt.y, nextPt.x - prevPt.x);
+            var edgeFade = Math.min(1, tMid / 0.14) * Math.min(1, (1 - tMid) / 0.14);
 
             var srcX = ((accDist + texPxOffset) / oneCyclePx) * filmCanvas.width;
             srcX = ((srcX % filmCanvas.width) + filmCanvas.width) % filmCanvas.width;
-            var srcW = (len / oneCyclePx) * filmCanvas.width;
-            if (srcX + srcW > filmCanvas.width) srcW = filmCanvas.width - srcX;
+            var srcW = Math.max(1, (len / oneCyclePx) * filmCanvas.width);
+            var overflowW = (srcX + srcW) - filmCanvas.width;
 
             ctx.save();
             ctx.translate(prevPt.x, prevPt.y);
             ctx.rotate(ang);
-            ctx.globalAlpha = 0.95;
-            ctx.drawImage(filmCanvas, srcX, 0, Math.max(1, srcW), filmCanvas.height, 0, -stripH * 0.5, len + 1.2, stripH);
+            ctx.globalAlpha = 0.94 * edgeFade * edgeFade * (3 - 2 * edgeFade);
+            if (overflowW > 0.5) {
+              var firstSrcW = filmCanvas.width - srcX;
+              var firstDstW = (firstSrcW / srcW) * (len + 1.4);
+              ctx.drawImage(filmCanvas, srcX, 0, firstSrcW, filmCanvas.height, 0, -stripH * 0.5, firstDstW, stripH);
+              ctx.drawImage(filmCanvas, 0, 0, overflowW, filmCanvas.height, firstDstW - 0.5, -stripH * 0.5, (len + 1.4) - firstDstW + 0.5, stripH);
+            } else {
+              ctx.drawImage(filmCanvas, srcX, 0, srcW, filmCanvas.height, 0, -stripH * 0.5, len + 1.4, stripH);
+            }
             ctx.restore();
 
             accDist += len;
