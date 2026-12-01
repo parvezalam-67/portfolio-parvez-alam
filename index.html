@@ -4262,14 +4262,16 @@ renderVals() {
         function sampleHelix(s, scrollLift, out) {
           var pw = worldSpec.pw || 3.4;
           var ph = worldSpec.ph || 4.5;
-          // Wide, shallow-pitched studio cylinder wrapping around chair base (behind -> front -> behind shoulders)
-          var rx = pw * 0.58;
+          // 1.55-turn studio cylinder centered slightly left into negative dot-grid,
+          // tilted higher on left (-x) so upper bright turn clears head/face & wraps lower chest/shoulder
+          var rx = pw * 0.48;
           var rz = pw * 0.54;
-          var theta = -0.30 * Math.PI + s * 2.18 * Math.PI;
-          var x = rx * Math.cos(theta);
+          var cxOff = -pw * 0.10;
+          var theta = -0.26 * Math.PI + s * 3.10 * Math.PI;
+          var x = cxOff + rx * Math.cos(theta);
           var z = rz * Math.sin(theta);
-          var baseY = -ph * 0.34 + s * ph * 0.54 + scrollLift * ph * 0.04;
-          var y = baseY + x * 0.14;
+          var baseY = -ph * 0.34 + s * ph * 0.46 + scrollLift * ph * 0.03;
+          var y = baseY - (x - cxOff) * 0.22;
           out.set(x, y, z);
           return out;
         }
@@ -4290,13 +4292,13 @@ renderVals() {
         }
 
         function updateHelixRibbon(scrollProg, idleSec) {
-          var span = 1.08;
-          var startS = 0.0 + scrollProg * 0.06;
+          var span = 1.02;
+          var startS = 0.0 + scrollProg * 0.05;
           var posArr = filmGeo.attributes.position.array;
           var nrmArr = filmGeo.attributes.normal.array;
           var uvArr = filmGeo.attributes.uv.array;
           var fadeArr = filmGeo.attributes.aFade.array;
-          var hw = worldSpec.halfW;
+          var hw = worldSpec.halfW * 0.94;
           var oneCycleLen = (hw * 2) * filmCanvas.__frameAspect * filmCanvas.__numFrames;
 
           for (var i = 0; i <= SEGS; i++) {
@@ -4319,7 +4321,7 @@ renderVals() {
             sampleHelix(s + 0.004, scrollProg, pB);
 
             tan.subVectors(pB, pA).normalize();
-            rad.set(pA.x, 0, pA.z).normalize();
+            rad.set(pA.x + (worldSpec.pw || 3.4) * 0.10, 0, pA.z).normalize();
             side.crossVectors(rad, tan).normalize();
             nrm.crossVectors(tan, side).normalize();
 
@@ -4339,8 +4341,7 @@ renderVals() {
             uvArr[uvi] = u; uvArr[uvi + 1] = 1;
             uvArr[uvi + 2] = u; uvArr[uvi + 3] = 0;
 
-            // Studio spotlight brightness falloff at both hidden rear shadow ends (opaque celluloid, zero X-ray ghosting)
-            var lightEnv = (0.25 + 0.75 * smoothFade(f / 0.14)) * (1.0 - 0.85 * smoothFade((f - 0.82) / 0.18));
+            var lightEnv = (0.20 + 0.80 * smoothFade(f / 0.12)) * (1.0 - 0.85 * smoothFade((f - 0.88) / 0.12));
             fadeArr[i * 2] = lightEnv;
             fadeArr[i * 2 + 1] = lightEnv;
           }
