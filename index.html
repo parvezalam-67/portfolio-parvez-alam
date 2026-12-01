@@ -318,7 +318,7 @@
             position: absolute;
             left: -36%;
             right: -36%;
-            top: -22%;
+            top: -38%;
             bottom: -10%;
             pointer-events: none;
             z-index: 2
@@ -4229,7 +4229,7 @@ renderVals() {
           syncLayout();
         });
 
-        var SEGS = 210;
+        var SEGS = 240;
         var vCount = (SEGS + 1) * 2;
         var positions = new Float32Array(vCount * 3);
         var normals = new Float32Array(vCount * 3);
@@ -4312,14 +4312,16 @@ renderVals() {
         function sampleHelix(s, scrollLift, out) {
           var pw = worldSpec.pw || 3.4;
           var ph = worldSpec.ph || 4.5;
-          // True 1.23-turn studio 3D cylinder: sweeps IN FRONT of foreground legs -> wraps around left into dark back behind torso -> exits gracefully top-right past raised hand
+          // True 1.46-turn studio 3D cylinder: keeps legs/back/wrist wrap identical and continues smoothly past hair out the top border
           var rx = pw * 0.54;
           var rz = pw * 0.50;
           var cxOff = pw * 0.03;
-          var theta = -0.18 * Math.PI + s * 2.46 * Math.PI;
+          var theta = -0.18 * Math.PI + s * 2.92 * Math.PI;
+          var tNorm = (theta + 0.18 * Math.PI) / (2.46 * Math.PI);
           var x = cxOff + rx * Math.cos(theta);
           var z = rz * Math.sin(theta);
-          var baseY = -ph * 0.39 + s * ph * 0.84 + scrollLift * ph * 0.03;
+          var topBoost = Math.pow(Math.max(0, tNorm - 0.88), 1.6) * ph * 0.85;
+          var baseY = -ph * 0.39 + tNorm * ph * 0.84 + topBoost + scrollLift * ph * 0.03;
           var y = baseY - (x - cxOff) * 0.16;
           out.set(x, y, z);
           return out;
@@ -4391,7 +4393,7 @@ renderVals() {
             uvArr[uvi] = u; uvArr[uvi + 1] = 1;
             uvArr[uvi + 2] = u; uvArr[uvi + 3] = 0;
 
-            var lightEnv = smoothFade(f / 0.10) * (1.0 - smoothFade((f - 0.85) / 0.15));
+            var lightEnv = smoothFade(f / 0.10);
             fadeArr[i * 2] = lightEnv;
             fadeArr[i * 2 + 1] = lightEnv;
           }
