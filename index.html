@@ -4312,15 +4312,15 @@ renderVals() {
         function sampleHelix(s, scrollLift, out) {
           var pw = worldSpec.pw || 3.4;
           var ph = worldSpec.ph || 4.5;
-          // 1.48-turn studio cylinder centered cleanly around chair (+0.50*pw right clears armrest, -0.62*pw left into dot grid)
-          var rx = pw * 0.56;
-          var rz = pw * 0.54;
-          var cxOff = -pw * 0.06;
+          // 1.48-turn studio cylinder centered around chair (+0.50*pw right clears armrest, -0.52*pw left clears hero copy)
+          var rx = pw * 0.51;
+          var rz = pw * 0.51;
+          var cxOff = -pw * 0.01;
           var theta = -0.28 * Math.PI + s * 2.95 * Math.PI;
           var x = cxOff + rx * Math.cos(theta);
           var z = rz * Math.sin(theta);
-          var baseY = -ph * 0.45 + s * ph * 0.58 + scrollLift * ph * 0.03;
-          var y = baseY - (x - cxOff) * 0.15;
+          var baseY = -ph * 0.25 + s * ph * 0.43 + scrollLift * ph * 0.03;
+          var y = baseY - (x - cxOff) * 0.18;
           out.set(x, y, z);
           return out;
         }
@@ -4347,7 +4347,7 @@ renderVals() {
           var nrmArr = filmGeo.attributes.normal.array;
           var uvArr = filmGeo.attributes.uv.array;
           var fadeArr = filmGeo.attributes.aFade.array;
-          var hw = worldSpec.halfW * 0.86;
+          var hw = worldSpec.halfW * 0.78;
           var oneCycleLen = (hw * 2) * filmCanvas.__frameAspect * filmCanvas.__numFrames;
 
           for (var i = 0; i <= SEGS; i++) {
@@ -4370,7 +4370,7 @@ renderVals() {
             sampleHelix(s + 0.004, scrollProg, pB);
 
             tan.subVectors(pB, pA).normalize();
-            rad.set(pA.x + (worldSpec.pw || 3.4) * 0.06, 0, pA.z).normalize();
+            rad.set(pA.x + (worldSpec.pw || 3.4) * 0.01, 0, pA.z).normalize();
             side.crossVectors(rad, tan).normalize();
             nrm.crossVectors(tan, side).normalize();
 
