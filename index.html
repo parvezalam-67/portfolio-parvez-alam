@@ -316,9 +316,9 @@
 
           .hero-filmstrip-stage {
             position: absolute;
-            left: -34%;
+            left: -42%;
             right: -36%;
-            top: -16%;
+            top: -32%;
             bottom: -10%;
             pointer-events: none;
             z-index: 2
@@ -4309,40 +4309,40 @@ renderVals() {
           ro.observe(portraitImg);
         }
 
-        function sampleHelix(s, scrollLift, out) {
+        var sCurve = null;
+        var sCtrl = [];
+        for (var cIdx = 0; cIdx < 7; cIdx++) sCtrl.push(new THREE.Vector3());
+
+        function rebuildSCurve(scrollLift) {
           var pw = worldSpec.pw || 3.4;
           var ph = worldSpec.ph || 4.5;
-          // 1.48-turn studio cylinder centered around chair (+0.50*pw right clears armrest, -0.52*pw left clears hero copy)
-          var rx = pw * 0.51;
-          var rz = pw * 0.51;
-          var cxOff = -pw * 0.01;
-          var theta = -0.28 * Math.PI + s * 2.95 * Math.PI;
-          var x = cxOff + rx * Math.cos(theta);
-          var z = rz * Math.sin(theta);
-          var baseY = -ph * 0.25 + s * ph * 0.43 + scrollLift * ph * 0.03;
-          var y = baseY - (x - cxOff) * 0.18;
-          out.set(x, y, z);
-          return out;
+          var lift = scrollLift * ph * 0.03;
+          // Studio 3D S-curve: sweeps IN FRONT across lower legs -> wraps behind white sneaker -> sweeps BEHIND torso, wide outside raised hand, & behind head -> exits top border
+          sCtrl[0].set(pw * 0.24, -ph * 0.35 + lift, pw * 0.34);
+          sCtrl[1].set(-pw * 0.14, -ph * 0.24 + lift, pw * 0.18);
+          sCtrl[2].set(-pw * 0.49, -ph * 0.11 + lift, -pw * 0.16);
+          sCtrl[3].set(pw * 0.02, ph * 0.05 + lift, -pw * 0.38);
+          sCtrl[4].set(pw * 0.62, ph * 0.22 + lift, -pw * 0.18);
+          sCtrl[5].set(pw * 0.06, ph * 0.44 + lift, -pw * 0.36);
+          sCtrl[6].set(-pw * 0.34, ph * 0.84 + lift, -pw * 0.16);
+          if (!sCurve) {
+            sCurve = new THREE.CatmullRomCurve3(sCtrl, false, 'centripetal', 0.5);
+          }
         }
 
         var pA = new THREE.Vector3();
         var pB = new THREE.Vector3();
         var tan = new THREE.Vector3();
-        var rad = new THREE.Vector3();
+        var bankNrm = new THREE.Vector3();
         var side = new THREE.Vector3();
         var nrm = new THREE.Vector3();
         var pts = [];
         for (var k = 0; k <= SEGS; k++) pts.push(new THREE.Vector3());
         var cumDist = new Float32Array(SEGS + 1);
 
-        function smoothFade(t) {
-          var c = Math.max(0, Math.min(1, t));
-          return c * c * (3 - 2 * c);
-        }
-
         function updateHelixRibbon(scrollProg, idleSec) {
-          var span = 1.02;
-          var startS = 0.0 + scrollProg * 0.05;
+          var pw = worldSpec.pw || 3.4;
+          rebuildSCurve(scrollProg);
           var posArr = filmGeo.attributes.position.array;
           var nrmArr = filmGeo.attributes.normal.array;
           var uvArr = filmGeo.attributes.uv.array;
@@ -4352,8 +4352,7 @@ renderVals() {
 
           for (var i = 0; i <= SEGS; i++) {
             var f = i / SEGS;
-            var s = startS + f * span;
-            sampleHelix(s, scrollProg, pts[i]);
+            sCurve.getPoint(f, pts[i]);
             if (i === 0) {
               cumDist[0] = 0;
             } else {
@@ -4365,14 +4364,18 @@ renderVals() {
 
           for (var i = 0; i <= SEGS; i++) {
             var f = i / SEGS;
-            var s = startS + f * span;
             pA.copy(pts[i]);
-            sampleHelix(s + 0.004, scrollProg, pB);
+            sCurve.getPoint(Math.min(1, f + 0.004), pB);
+            if (i === SEGS) {
+              sCurve.getPoint(1 - 0.004, pA);
+              pB.copy(pts[i]);
+            }
 
             tan.subVectors(pB, pA).normalize();
-            rad.set(pA.x + (worldSpec.pw || 3.4) * 0.01, 0, pA.z).normalize();
-            side.crossVectors(rad, tan).normalize();
-            nrm.crossVectors(tan, side).normalize();
+            // Bank gently around vertical axis while facing camera (+Z) so front frames stay lit & distortion-free through S-bends
+            bankNrm.set(0.38 * (pA.x / pw), -0.08, 1.0).normalize();
+            side.crossVectors(tan, bankNrm).normalize();
+            nrm.crossVectors(side, tan).normalize();
 
             var vi = i * 6;
             posArr[vi] = pA.x - side.x * hw;
@@ -4387,12 +4390,11 @@ renderVals() {
 
             var u = 10.0 - (cumDist[i] / oneCycleLen);
             var uvi = i * 4;
-            uvArr[uvi] = u; uvArr[uvi + 1] = 1;
-            uvArr[uvi + 2] = u; uvArr[uvi + 3] = 0;
+            uvArr[uvi] = u; uvArr[uvi + 1] = 0;
+            uvArr[uvi + 2] = u; uvArr[uvi + 3] = 1;
 
-            var lightEnv = (0.20 + 0.80 * smoothFade(f / 0.12)) * (1.0 - 0.85 * smoothFade((f - 0.88) / 0.12));
-            fadeArr[i * 2] = lightEnv;
-            fadeArr[i * 2 + 1] = lightEnv;
+            fadeArr[i * 2] = 1.0;
+            fadeArr[i * 2 + 1] = 1.0;
           }
           filmGeo.attributes.position.needsUpdate = true;
           filmGeo.attributes.normal.needsUpdate = true;
