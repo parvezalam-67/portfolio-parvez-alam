@@ -362,6 +362,17 @@
             color: #0B0B0D !important
           }
 
+          .interest-card:hover {
+            transform: translateY(-4px);
+            border-color: #5A5A62 !important;
+            background: #16161A !important
+          }
+
+          .interest-card:hover .interest-icon {
+            border-color: var(--accent) !important;
+            color: var(--accent) !important
+          }
+
           .ph:hover {
             border-color: var(--accent) !important;
             color: #F2F0EE !important;
@@ -871,9 +882,9 @@
           }
 
           .about-grid {
-            margin-top: 40px !important;
+            margin-top: 20px !important;
             grid-template-columns: 1fr !important;
-            gap: 28px !important
+            gap: 12px !important
           }
 
           .xp {
@@ -1176,15 +1187,67 @@
                 speed up my workflow. I’m all about blending creativity with technical precision to tell stories that
                 actually stick with people.</p>
 
-              <div class="about-grid"
-                style="margin-top: 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 40px 48px">
-                <div>
-                  <h3
-                    style="margin: 0 0 16px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: #9A969A">
-                    Interests</h3>
-                  <p style="margin: 0; font-size: 16px; font-weight: 500">Traveling</p>
-                  <p style="margin: 8px 0 0; font-size: 16px; font-weight: 500">Football</p>
-                  <p style="margin: 8px 0 0; font-size: 16px; font-weight: 500">Acting</p>
+              <div style="margin-top: 56px">
+                <h3
+                  style="margin: 0 0 18px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: #9A969A">
+                  Interests · Off the timeline</h3>
+                <div class="about-grid"
+                  style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px">
+                  <div class="interest-card"
+                    style="padding: 20px; background: #111114; border: 1px solid #2A2A2F; transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .3s, background .3s">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px">
+                      <span
+                        style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--accent)">01</span>
+                      <span class="interest-icon" aria-hidden="true"
+                        style="width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #2A2A2F; color: #C9C5C8; transition: border-color .3s, color .3s">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                        </svg>
+                      </span>
+                    </div>
+                    <p style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Traveling</p>
+                    <p style="margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: #9A969A">Chasing fresh visual references, light, and street texture.</p>
+                  </div>
+
+                  <div class="interest-card"
+                    style="padding: 20px; background: #111114; border: 1px solid #2A2A2F; transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .3s, background .3s">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px">
+                      <span
+                        style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--accent)">02</span>
+                      <span class="interest-icon" aria-hidden="true"
+                        style="width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #2A2A2F; color: #C9C5C8; transition: border-color .3s, color .3s">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <path d="M12 7l4 3-1.5 4.8h-5L8 10z"></path>
+                          <path d="M12 2v5M21.5 9l-5.5 1M18 20l-3.5-5.2M6 20l3.5-5.2M2.5 9l5.5 1"></path>
+                        </svg>
+                      </span>
+                    </div>
+                    <p style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Football</p>
+                    <p style="margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: #9A969A">Instinct for tempo, rhythm, and split-second timing.</p>
+                  </div>
+
+                  <a href="#acting" class="interest-card"
+                    style="display: block; padding: 20px; background: #111114; border: 1px solid #2A2A2F; color: inherit; text-decoration: none; transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .3s, background .3s">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px">
+                      <span
+                        style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--accent)">03</span>
+                      <span class="interest-icon" aria-hidden="true"
+                        style="width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #2A2A2F; color: #C9C5C8; transition: border-color .3s, color .3s">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                        </svg>
+                      </span>
+                    </div>
+                    <p style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Acting <span
+                        style="font-size: 13px; color: #9A969A; font-weight: 400">↗</span></p>
+                    <p style="margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: #9A969A">On-camera timing that sharpens pacing in every cut.</p>
+                  </a>
                 </div>
               </div>
             </div>
