@@ -3809,7 +3809,7 @@ renderVals() {
       var audioUnlocked = false;
       var toggleBtn = document.getElementById('sound-toggle-btn');
       var labelEl = document.getElementById('sound-label');
-      var lastHoverTime = 0, lastScrollY = window.scrollY, scrollActive = false, scrollStopTimer = null, scrollMaxTimer = null, activeWhoosh = null;
+      var lastHoverTime = 0, lastWhooshTime = 0, lastScrollY = window.scrollY, scrollActive = false, scrollStopTimer = null, scrollMaxTimer = null, activeWhoosh = null;
       var gScale = 1.65;
 
       function ensureCtx() {
@@ -3830,7 +3830,7 @@ renderVals() {
         }
         if (ctx && ctx.state === 'running') audioUnlocked = true;
         if (ctx && !noiseBuf) {
-          var len = Math.floor(ctx.sampleRate * 1.2);
+          var len = Math.floor(ctx.sampleRate * 2.0);
           noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
           var out = noiseBuf.getChannelData(0), b0 = 0, b1 = 0, b2 = 0, maxV = 0.001;
           for (var i = 0; i < len; i++) {
@@ -3862,8 +3862,8 @@ renderVals() {
         if (ctx && !whooshBus) {
           whooshBus = ctx.createGain();
           whooshBus.gain.value = 1.0;
-          var wDry = ctx.createGain(); wDry.gain.value = 0.85;
-          var wVerbSend = ctx.createGain(); wVerbSend.gain.value = 0.25;
+          var wDry = ctx.createGain(); wDry.gain.value = 0.82;
+          var wVerbSend = ctx.createGain(); wVerbSend.gain.value = 0.36;
           whooshBus.connect(wDry).connect(ctx.destination);
           whooshBus.connect(wVerbSend).connect(reverbNode);
         }
@@ -3938,24 +3938,27 @@ renderVals() {
         },
         startScrollWhoosh: function (dirDown) {
           if (!soundOn || scrollActive) return;
+          var nowMs = performance.now();
+          if (nowMs - lastWhooshTime < 480) return;
           var c = ensureCtx(); if (!c || !noiseBuf || !whooshBus) return;
+          lastWhooshTime = nowMs;
           scrollActive = true;
-          // Short, light, airy studio swoosh (~460ms) — zero horror sub-bass drone
-          var t = c.currentTime, src = c.createBufferSource(), bp = c.createBiquadFilter(), amp = c.createGain();
-          src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = 0.85;
+          // Delayed, longer (~800ms) airy studio swoosh with lingering reverb tail
+          var t0 = c.currentTime + 0.045, src = c.createBufferSource(), bp = c.createBiquadFilter(), amp = c.createGain();
+          src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = 0.82;
           if (dirDown) {
-            bp.frequency.setValueAtTime(260, t);
-            bp.frequency.exponentialRampToValueAtTime(660, t + 0.14);
-            bp.frequency.exponentialRampToValueAtTime(340, t + 0.44);
+            bp.frequency.setValueAtTime(240, t0);
+            bp.frequency.exponentialRampToValueAtTime(620, t0 + 0.24);
+            bp.frequency.exponentialRampToValueAtTime(280, t0 + 0.78);
           } else {
-            bp.frequency.setValueAtTime(520, t);
-            bp.frequency.exponentialRampToValueAtTime(240, t + 0.42);
+            bp.frequency.setValueAtTime(490, t0);
+            bp.frequency.exponentialRampToValueAtTime(210, t0 + 0.74);
           }
-          amp.gain.setValueAtTime(0.0001, t);
-          amp.gain.linearRampToValueAtTime(0.11 * gScale, t + 0.065);
-          amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+          amp.gain.setValueAtTime(0.0001, t0);
+          amp.gain.linearRampToValueAtTime(0.11 * gScale, t0 + 0.13);
+          amp.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.80);
           src.connect(bp).connect(amp).connect(whooshBus);
-          src.start(t, Math.random() * 0.3, 0.50);
+          src.start(t0, Math.random() * 0.4, 0.86);
           activeWhoosh = { src: src, amp: amp };
         },
         endScrollWhoosh: function (immediate) {
@@ -4097,7 +4100,7 @@ renderVals() {
         if (Math.abs(dy) < 1) return;
         if (!scrollActive) SFX.startScrollWhoosh(dy >= 0);
         clearTimeout(scrollStopTimer);
-        scrollStopTimer = setTimeout(function () { SFX.endScrollWhoosh(false); }, 180);
+        scrollStopTimer = setTimeout(function () { SFX.endScrollWhoosh(false); }, 320);
       }, { passive: true });
 
       // Event delegation works reliably across both static DOM and <x-dc> mounted elements
